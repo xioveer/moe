@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mafe — Sol y Luna Interactivo</title>
@@ -468,7 +467,7 @@
 
     /* DÍA: La pieza del sol se desprende como rompecabezas con subida y bajada suave */
     #main-stage.mode-day #sun-piece {
-      transform: translate(34px, -24px) scale(1.06);
+      transform: translate(22px, -16px) scale(1.04);
       filter: drop-shadow(0 0 28px rgba(255, 195, 50, 0.98));
     }
 
@@ -486,13 +485,13 @@
     }
 
     #main-stage.mode-day #moon-piece {
-      transform: translate(-18px, 10px) scale(0.95);
-      opacity: 0.82;
+      transform: translate(-11px, 6px) scale(0.97);
+      opacity: 0.86;
     }
 
     /* NOCHE: La pieza de la luna se desprende hacia afuera/arriba */
     #main-stage.mode-night #moon-piece {
-      transform: translate(-34px, -24px) scale(1.06);
+      transform: translate(-22px, -16px) scale(1.04);
       filter: drop-shadow(0 0 32px rgba(175, 130, 255, 0.98));
     }
 
@@ -505,8 +504,8 @@
     }
 
     #main-stage.mode-night #sun-piece {
-      transform: translate(18px, 10px) scale(0.95);
-      opacity: 0.78;
+      transform: translate(11px, 6px) scale(0.97);
+      opacity: 0.84;
     }
 
     .puzzle-seam {
@@ -554,49 +553,34 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.55rem;
+      margin-top: -0.6rem;
+      margin-bottom: 5.5rem;
     }
 
     #toggle-btn {
-      padding: 0.85rem 2.1rem;
-      border-radius: 9999px;
-      border: 3px solid rgba(255, 255, 255, 0.88);
-      font-weight: 700;
-      font-size: 0.92rem;
-      letter-spacing: 0.08em;
+      font-family: var(--font-pixel);
+      padding: 0.55rem 1.05rem;
+      border-radius: 2px;
+      border: 3px solid #1e1333;
+      font-weight: 400;
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       cursor: pointer;
       color: #fff;
-      background: linear-gradient(135deg, #f77f00 0%, #d62828 45%, #5a189a 100%);
-      box-shadow:
-        0 8px 0 rgba(30, 12, 48, 0.55),
-        0 16px 28px rgba(0, 0, 0, 0.35),
-        inset 0 2px 6px rgba(255, 255, 255, 0.45);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      background: #7b2cbf;
+      box-shadow: 0 4px 0 #1e1333;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.3s ease;
     }
 
-    #toggle-btn:hover { transform: translateY(-2px); }
+    #toggle-btn:hover {
+      background: #9d4edd;
+      transform: translateY(-1px);
+    }
+
     #toggle-btn:active {
-      transform: translateY(6px);
-      box-shadow: 0 2px 0 rgba(30, 12, 48, 0.55), 0 6px 12px rgba(0, 0, 0, 0.35);
-    }
-
-    .status-badge {
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 0.26rem 0.95rem;
-      border-radius: 9999px;
-      backdrop-filter: blur(8px);
-      background: rgba(255, 255, 255, 0.2);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      transition: all 0.5s ease;
-    }
-
-    #main-stage.mode-day .status-badge {
-      background: rgba(255, 255, 255, 0.8);
-      color: #7c3600;
-      border-color: #f4a261;
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1e1333;
     }
 
     /* =========================
@@ -939,8 +923,8 @@
     <!-- ==========================================
          EMBLEMA CENTRAL (SOL Y LUNA TIPO ROMPECABEZAS)
          ========================================== -->
-    <div class="emblem-stage">
-      <div id="head-rotor" title="Haz clic para girar Día / Noche">
+    <div class="emblem-stage" style="margin-bottom: 0.75rem;">
+      <div id="head-rotor" title="Haz clic para girar">
         <svg viewBox="0 0 400 400" class="w-full h-full overflow-visible" role="img" aria-label="Emblema Sol y Luna">
           <defs>
             <radialGradient id="sunPaintGrad" cx="40%" cy="45%" r="65%">
@@ -1231,8 +1215,7 @@
 
     <!-- BOTÓN INFERIOR -->
     <div class="switch-container">
-      <button id="toggle-btn" type="button">Girar Día / Noche</button>
-      <div id="status-label" class="status-badge">Toca el emblema o el botón para girar ✨</div>
+      <button id="toggle-btn" type="button">GIRAR</button>
     </div>
   </main>
 
@@ -1559,7 +1542,6 @@
     const mainStage = document.getElementById('main-stage');
     const headRotor = document.getElementById('head-rotor');
     const toggleBtn = document.getElementById('toggle-btn');
-    const statusLabel = document.getElementById('status-label');
 
     let currentState = 'neutral';
     let totalRotation = 0;
@@ -1637,8 +1619,6 @@
         mainStage.classList.remove('mode-neutral', 'mode-night');
         mainStage.classList.add('mode-day');
         currentState = 'day';
-        toggleBtn.textContent = '🌙 Despertar la Noche';
-        statusLabel.textContent = 'Modo Día — El sol brilla y la pradera despierta ☀️';
       } else {
         totalRotation -= 720;
         headRotor.style.transform = `rotate(${totalRotation}deg)`;
@@ -1646,8 +1626,6 @@
         mainStage.classList.add('mode-night');
         currentState = 'night';
         triggerNightStarCycle();
-        toggleBtn.textContent = '☀️ Despertar el Día';
-        statusLabel.textContent = 'Modo Noche — Auroras, estrellas y dulces sueños 🌙';
       }
     }
 
@@ -1657,4 +1635,4 @@
     populateScene();
   </script>
 </body>
-</html>
+</html></selection-tag>
