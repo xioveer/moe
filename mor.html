@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mafe — Sol y Luna Interactivo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-intro: radial-gradient(circle at 50% 35%, #2b1946 0%, #140b26 62%, #090512 100%);
+      --font-title: 'Cormorant Garamond', Georgia, serif;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      background-color: #140b26;
+    }
+
+    /* =========================
+       PANTALLA DE INICIO (TELÓN)
+       ========================= */
+    #intro-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg-intro);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 1.15s cubic-bezier(0.76, 0, 0.24, 1);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    #intro-curtain.curtain-up {
+      transform: translateY(-106%);
+      pointer-events: none;
+    }
+
+    #intro-curtain::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: repeating-linear-gradient(
+        90deg,
+        #f29e4c 0px,
+        #f29e4c 24px,
+        #9d4edd 24px,
+        #9d4edd 48px
+      );
+      opacity: 0.9;
+    }
+
+    .intro-subtitle {
+      font-family: var(--font-title);
+      font-style: italic;
+      font-size: clamp(1.25rem, 3.8vw, 1.9rem);
+      color: #f7c9d4;
+      letter-spacing: 0.14em;
+      text-shadow: 0 2px 14px rgba(247, 201, 212, 0.35);
+    }
+
+    .intro-title {
+      font-family: var(--font-title);
+      font-size: clamp(4.8rem, 15vw, 8.8rem);
+      font-weight: 700;
+      line-height: 0.92;
+      background: linear-gradient(135deg, #ffd166 0%, #ff8fab 48%, #c77dff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 8px 24px rgba(255, 143, 171, 0.35));
+      letter-spacing: 0.02em;
+    }
+
+    /* Botón rojo pixelado 3D */
+    .pixel-btn-wrapper {
+      perspective: 520px;
+      margin-top: 2.25rem;
+    }
+
+    .pixel-mira-btn {
+      font-family: var(--font-pixel);
+      font-size: clamp(1rem, 3.2vw, 1.3rem);
+      color: #fff5f5;
+      background: #e62e2d;
+      padding: 1.05rem 2.7rem;
+      border: 4px solid #2b0909;
+      position: relative;
+      cursor: pointer;
+      letter-spacing: 0.14em;
+      text-shadow: 3px 3px 0px #5c0c0c;
+      transform: rotateX(18deg) translateY(0px);
+      transform-style: preserve-3d;
+      box-shadow:
+        inset 4px 4px 0px #ff7b7a,
+        inset -4px -4px 0px #9e1110,
+        0px 10px 0px #6e0c0c,
+        0px 14px 0px #2b0909,
+        0px 22px 28px rgba(43, 9, 9, 0.55);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+
+    .pixel-mira-btn::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 2px dashed rgba(255, 220, 220, 0.35);
+      pointer-events: none;
+    }
+
+    .pixel-mira-btn:hover {
+      transform: rotateX(16deg) translateY(-4px);
+      filter: brightness(1.08);
+      box-shadow:
+        inset 4px 4px 0px #ff9291,
+        inset -4px -4px 0px #a81211,
+        0px 14px 0px #6e0c0c,
+        0px 18px 0px #2b0909,
+        0px 28px 32px rgba(43, 9, 9, 0.52);
+    }
+
+    .pixel-mira-btn:active {
+      transform: rotateX(22deg) translateY(8px);
+      box-shadow:
+        inset 4px 4px 0px #ff6e6d,
+        inset -4px -4px 0px #8f0f0e,
+        0px 2px 0px #6e0c0c,
+        0px 5px 0px #2b0909,
+        0px 8px 14px rgba(43, 9, 9, 0.42);
+    }
+
+    /* =========================
+       ESCENA PRINCIPAL
+       ========================= */
+    #main-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background 1.2s ease;
+    }
+
+    #main-stage.mode-neutral {
+      background: linear-gradient(135deg, #241b47 0%, #5c3c73 46%, #e78f4e 80%, #f6bd60 100%);
+    }
+
+    #main-stage.mode-day {
+      background: linear-gradient(180deg, #ff9f1c 0%, #ffcb6b 32%, #fff3b0 62%, #d8f3dc 100%);
+    }
+
+    #main-stage.mode-night {
+      background: linear-gradient(180deg, #070316 0%, #190d3d 38%, #321661 74%, #140b29 100%);
+    }
+
+    /* Halos ambientales de autor */
+    .ambient-halo {
+      position: absolute;
+      width: 68vmax;
+      height: 68vmax;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.45;
+      transition: background 1.1s ease, opacity 1.1s ease, transform 1.2s ease;
+      background: radial-gradient(circle, rgba(255, 224, 130, 0.24) 0%, rgba(199, 125, 255, 0.14) 45%, transparent 72%);
+    }
+
+    #main-stage.mode-day .ambient-halo {
+      opacity: 0.9;
+      transform: translate(-50%, -50%) scale(1.08);
+      background: radial-gradient(circle, rgba(255, 243, 176, 0.58) 0%, rgba(255, 183, 3, 0.22) 48%, transparent 74%);
+    }
+
+    #main-stage.mode-night .ambient-halo {
+      opacity: 0.95;
+      transform: translate(-50%, -50%) scale(1.04);
+      background: radial-gradient(circle, rgba(199, 125, 255, 0.34) 0%, rgba(90, 24, 154, 0.22) 48%, transparent 74%);
+    }
+
+    /* Rayos de sol de fondo */
+    .sun-bg-rays {
+      position: absolute;
+      width: 190vmax;
+      height: 190vmax;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 250, 200, 0.3) 0deg 9deg,
+        transparent 9deg 21deg
+      );
+      opacity: 0;
+      transition: opacity 1s ease;
+      animation: slowSpin 30s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #main-stage.mode-day .sun-bg-rays { opacity: 1; }
+
+    /* Capas atmosféricas */
+    .day-pollen-layer, .night-sky-layer, .aurora-layer, .comet-layer, .burst-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .aurora-layer {
+      z-index: 2;
+      overflow: hidden;
+      opacity: 0.25;
+      transition: opacity 1.1s ease, filter 1.1s ease;
+    }
+
+    #main-stage.mode-day .aurora-layer {
+      opacity: 0.18;
+      filter: hue-rotate(30deg) saturate(1.1);
+    }
+
+    #main-stage.mode-night .aurora-layer {
+      opacity: 0.94;
+      filter: hue-rotate(0deg) saturate(1.25);
+    }
+
+    .aurora-ribbon {
+      position: absolute;
+      width: 155%;
+      height: 44vh;
+      left: -27%;
+      top: 2%;
+      background:
+        radial-gradient(ellipse at 24% 55%, rgba(80, 250, 190, 0.36), transparent 62%),
+        radial-gradient(ellipse at 56% 35%, rgba(168, 85, 247, 0.44), transparent 65%),
+        radial-gradient(ellipse at 82% 60%, rgba(129, 140, 248, 0.34), transparent 60%);
+      filter: blur(26px);
+      animation: auroraWave 11s ease-in-out infinite alternate;
+      transform-origin: center top;
+    }
+
+    .aurora-ribbon.secondary {
+      top: 11%;
+      height: 34vh;
+      background:
+        radial-gradient(ellipse at 35% 40%, rgba(244, 114, 182, 0.28), transparent 60%),
+        radial-gradient(ellipse at 70% 55%, rgba(192, 132, 252, 0.36), transparent 62%);
+      animation: auroraWaveAlt 14s ease-in-out infinite alternate-reverse;
+    }
+
+    .comet-layer { z-index: 3; overflow: hidden; }
+    .day-pollen-layer { z-index: 6; opacity: 0; transition: opacity 1s ease; }
+    .night-sky-layer { z-index: 2; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.8s ease, visibility 0.8s ease; }
+    .burst-layer { z-index: 65; overflow: hidden; }
+
+    #main-stage.mode-day .day-pollen-layer { opacity: 1; }
+    #main-stage.mode-day .night-sky-layer { opacity: 0; visibility: hidden; }
+    #main-stage.mode-night .night-sky-layer { opacity: 1; visibility: visible; }
+    #main-stage.mode-night .day-pollen-layer { opacity: 0; }
+
+    .shooting-star {
+      position: absolute;
+      width: 120px;
+      height: 2.5px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.98), rgba(224, 170, 255, 0.6), transparent);
+      border-radius: 9999px;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+      opacity: 0;
+      animation: cometStreak 5.5s ease-in infinite;
+    }
+
+    .shooting-star.comet-head::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: -3.5px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 14px #ffe066, 0 0 26px #c77dff;
+    }
+
+    .burst-item {
+      position: absolute;
+      bottom: -55px;
+      will-change: transform, opacity;
+      animation: burstRise linear forwards;
+    }
+
+    .pollen-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffbe6 0%, #ffd166 70%, transparent 100%);
+      box-shadow: 0 0 8px rgba(255, 214, 102, 0.9);
+      animation: pollenDrift 8s ease-in-out infinite alternate;
+    }
+
+    .twinkle-star {
+      position: absolute;
+      background: #fff9db;
+      border-radius: 50%;
+      box-shadow: 0 0 9px #fde047, 0 0 16px rgba(224, 170, 255, 0.65);
+      opacity: 0;
+      transform: scale(0.65);
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+
+    .twinkle-star.star-cycle-active {
+      opacity: 1;
+      transform: scale(1.22);
+    }
+
+    .intro-floral-frame {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+    }
+
+    .intro-flower-item {
+      position: absolute;
+      opacity: 0.92;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.42));
+    }
+
+    .burst-fast-item {
+      position: absolute;
+      bottom: -48px;
+      will-change: transform, opacity;
+      animation: burstFastRise linear forwards;
+    }
+
+    .firefly {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e9ff70;
+      box-shadow: 0 0 12px #e9ff70, 0 0 22px #c77dff;
+      animation: fireflyFloat 7s ease-in-out infinite alternate;
+    }
+
+    /* Colinas */
+    .ground-day, .ground-night {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 28vh;
+      pointer-events: none;
+      transition: transform 0.95s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.8s ease;
+      transform: translateY(100%);
+      opacity: 0;
+      z-index: 4;
+    }
+
+    #main-stage.mode-day .ground-day,
+    #main-stage.mode-night .ground-night {
+      transform: translateY(0%);
+      opacity: 1;
+    }
+
+    /* Capas de mundo */
+    .world-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .day-element, .night-element {
+      position: absolute;
+      transition: transform 0.95s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.65s ease;
+      transform: translateY(140px) scale(0.85);
+      opacity: 0;
+    }
+
+    #main-stage.mode-day .day-element,
+    #main-stage.mode-night .night-element {
+      transform: translateY(0px) scale(1);
+      opacity: 1;
+    }
+
+    /* Flores siempre visibles (mínimo 8 en todo momento) */
+    .always-flower {
+      position: absolute;
+      z-index: 7;
+      pointer-events: none;
+      transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.8s ease, opacity 0.8s ease;
+    }
+
+    #main-stage.mode-day .always-flower .flower-bloom {
+      transform: scale(1) rotate(0deg);
+      filter: drop-shadow(0 4px 10px rgba(255, 183, 3, 0.35));
+    }
+
+    #main-stage.mode-night .always-flower .flower-bloom {
+      transform: scale(0.86) rotate(-14deg);
+      filter: drop-shadow(0 0 11px rgba(199, 125, 255, 0.92)) drop-shadow(0 0 22px rgba(157, 78, 221, 0.72));
+    }
+
+    .bio-glow {
+      filter: drop-shadow(0 0 10px rgba(199, 125, 255, 0.9)) drop-shadow(0 0 22px rgba(157, 78, 221, 0.7));
+      animation: bioPulse 3s ease-in-out infinite alternate;
+    }
+
+    /* =========================
+       EMBLEMA CENTRAL (ROMPECABEZAS SIN BIELAS NI ENGRANAJES)
+       ========================= */
+    .emblem-stage {
+      position: relative;
+      z-index: 12;
+      width: min(86vw, 390px);
+      height: min(86vw, 390px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.8rem;
+    }
+
+    #head-rotor {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      cursor: pointer;
+      transition: transform 1.25s cubic-bezier(0.68, -0.32, 0.27, 1.32);
+      filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.42));
+    }
+
+    .puzzle-piece {
+      transition: transform 0.95s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.8s ease, opacity 0.7s ease;
+      transform-origin: center center;
+    }
+
+    .corner-sparkle {
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    /* DÍA: La pieza del sol se desprende como rompecabezas con subida y bajada suave */
+    #main-stage.mode-day #sun-piece {
+      transform: translate(34px, -24px) scale(1.06);
+      filter: drop-shadow(0 0 28px rgba(255, 195, 50, 0.98));
+    }
+
+    #main-stage.mode-day #sun-piece .sun-bob-inner {
+      animation: sunRiseFallSmooth 3.2s ease-in-out infinite;
+    }
+
+    #main-stage.mode-day #sun-piece .sun-rays-spin {
+      animation: sunRayPulseSpin 16s linear infinite;
+      transform-origin: 200px 200px;
+    }
+
+    #main-stage.mode-day #sun-piece .corner-sparkle {
+      opacity: 1;
+    }
+
+    #main-stage.mode-day #moon-piece {
+      transform: translate(-18px, 10px) scale(0.95);
+      opacity: 0.82;
+    }
+
+    /* NOCHE: La pieza de la luna se desprende hacia afuera/arriba */
+    #main-stage.mode-night #moon-piece {
+      transform: translate(-34px, -24px) scale(1.06);
+      filter: drop-shadow(0 0 32px rgba(175, 130, 255, 0.98));
+    }
+
+    #main-stage.mode-night #moon-piece .moon-bob-inner {
+      animation: bobUpDown 2.8s ease-in-out infinite;
+    }
+
+    #main-stage.mode-night #moon-piece .corner-sparkle {
+      opacity: 1;
+    }
+
+    #main-stage.mode-night #sun-piece {
+      transform: translate(18px, 10px) scale(0.95);
+      opacity: 0.78;
+    }
+
+    .puzzle-seam {
+      transition: opacity 0.6s ease;
+    }
+
+    #main-stage.mode-day .puzzle-seam,
+    #main-stage.mode-night .puzzle-seam {
+      opacity: 0;
+    }
+
+    /* =========================
+       CONTROLES SUPERIORES Y BOTÓN
+       ========================= */
+    .top-controls {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .hud-btn {
+      padding: 0.45rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(20, 12, 38, 0.45);
+      color: #fff;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: scale(1.05);
+    }
+
+    .switch-container {
+      position: relative;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    #toggle-btn {
+      padding: 0.85rem 2.1rem;
+      border-radius: 9999px;
+      border: 3px solid rgba(255, 255, 255, 0.88);
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, #f77f00 0%, #d62828 45%, #5a189a 100%);
+      box-shadow:
+        0 8px 0 rgba(30, 12, 48, 0.55),
+        0 16px 28px rgba(0, 0, 0, 0.35),
+        inset 0 2px 6px rgba(255, 255, 255, 0.45);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    #toggle-btn:hover { transform: translateY(-2px); }
+    #toggle-btn:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 rgba(30, 12, 48, 0.55), 0 6px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .status-badge {
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.26rem 0.95rem;
+      border-radius: 9999px;
+      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      transition: all 0.5s ease;
+    }
+
+    #main-stage.mode-day .status-badge {
+      background: rgba(255, 255, 255, 0.8);
+      color: #7c3600;
+      border-color: #f4a261;
+    }
+
+    /* =========================
+       KEYFRAMES
+       ========================= */
+    @keyframes slowSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to   { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @keyframes auroraWave {
+      0% { transform: translateX(-4%) translateY(-6px) scaleY(0.95); }
+      50% { transform: translateX(4%) translateY(10px) scaleY(1.08); }
+      100% { transform: translateX(-2%) translateY(-4px) scaleY(1); }
+    }
+    @keyframes auroraWaveAlt {
+      0% { transform: translateX(5%) translateY(6px) scaleX(1.02); }
+      100% { transform: translateX(-5%) translateY(-8px) scaleX(0.96); }
+    }
+    @keyframes cometStreak {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) rotate(28deg) scale(0.7);
+      }
+      10% { opacity: 1; }
+      45% {
+        opacity: 0.95;
+        transform: translate3d(-46vw, 26vh, 0) rotate(28deg) scale(1.05);
+      }
+      55%, 100% {
+        opacity: 0;
+        transform: translate3d(-62vw, 36vh, 0) rotate(28deg) scale(0.8);
+      }
+    }
+    @keyframes burstFastRise {
+      0% {
+        opacity: 0.95;
+        transform: translateY(0px) translateX(0px) rotate(0deg) scale(0.75);
+      }
+      12% { opacity: 1; }
+      88% { opacity: 0.95; }
+      100% {
+        opacity: 0;
+        transform: translateY(-118vh) translateX(var(--drift-x, 32px)) rotate(var(--spin-deg, 240deg)) scale(1.15);
+      }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+    @keyframes bobUpDown {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-14px); }
+    }
+    @keyframes sunRiseFallSmooth {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-20px) scale(1.03); }
+    }
+    @keyframes sunRayPulseSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    @keyframes pollenDrift {
+      0% { transform: translate(0px, 0px) scale(0.9); opacity: 0.35; }
+      50% { transform: translate(22px, -30px) scale(1.2); opacity: 0.95; }
+      100% { transform: translate(-18px, -55px) scale(0.8); opacity: 0.4; }
+    }
+    @keyframes bioPulse {
+      from { filter: drop-shadow(0 0 8px rgba(199, 125, 255, 0.75)) drop-shadow(0 0 14px rgba(157, 78, 221, 0.55)); }
+      to   { filter: drop-shadow(0 0 14px rgba(224, 170, 255, 1)) drop-shadow(0 0 28px rgba(157, 78, 221, 0.9)); }
+    }
+    @keyframes hopRabbit {
+      0%, 100% { transform: translateY(0px); }
+      35% { transform: translateY(-16px) rotate(-5deg); }
+      60% { transform: translateY(0px) rotate(2deg); }
+    }
+    @keyframes breathSoft {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.05); }
+    }
+    @keyframes butterflyPath1 {
+      0% { transform: translate(0, 0) rotate(5deg); }
+      25% { transform: translate(32px, -20px) rotate(-8deg); }
+      50% { transform: translate(62px, -4px) rotate(10deg); }
+      75% { transform: translate(28px, 14px) rotate(-4deg); }
+      100% { transform: translate(0, 0) rotate(5deg); }
+    }
+    @keyframes butterflyPath2 {
+      0% { transform: translate(0, 0) rotate(-6deg); }
+      35% { transform: translate(-36px, -24px) rotate(10deg); }
+      70% { transform: translate(-14px, 12px) rotate(-8deg); }
+      100% { transform: translate(0, 0) rotate(-6deg); }
+    }
+    @keyframes cloudDrift {
+      0% { transform: translateX(-22vw); }
+      100% { transform: translateX(120vw); }
+    }
+    @keyframes swaySoft {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    @keyframes birdGlide {
+      0% { transform: translateX(-15vw) translateY(0px); }
+      25% { transform: translateX(22vw) translateY(-16px); }
+      50% { transform: translateX(55vw) translateY(8px); }
+      75% { transform: translateX(85vw) translateY(-12px); }
+      100% { transform: translateX(115vw) translateY(0px); }
+    }
+    @keyframes batFly {
+      0% { transform: translateX(110vw) translateY(0px); }
+      30% { transform: translateX(70vw) translateY(-18px); }
+      60% { transform: translateX(35vw) translateY(14px); }
+      100% { transform: translateX(-15vw) translateY(-6px); }
+    }
+    @keyframes wingFlap {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.32); }
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.25; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.28); }
+    }
+    @keyframes fireflyFloat {
+      0% { transform: translate(0, 0); opacity: 0.3; }
+      50% { transform: translate(18px, -24px); opacity: 1; }
+      100% { transform: translate(-14px, -42px); opacity: 0.45; }
+    }
+    @keyframes zzzFloat {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.7); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translate(14px, -36px) scale(1.15); }
+    }
+
+    .anim-float { animation: floatSoft 4s ease-in-out infinite; }
+    .anim-float-delay { animation: floatSoft 4.6s ease-in-out infinite 0.7s; }
+    .anim-float-fast { animation: floatSoft 3.2s ease-in-out infinite 0.3s; }
+    .anim-bob { animation: bobUpDown 2.8s ease-in-out infinite; }
+    .anim-hop { animation: hopRabbit 2.2s ease-in-out infinite; transform-origin: bottom center; }
+    .anim-hop-delay { animation: hopRabbit 2.5s ease-in-out infinite 0.9s; transform-origin: bottom center; }
+    .anim-breath { animation: breathSoft 3.4s ease-in-out infinite; transform-origin: bottom center; }
+    .anim-butterfly-1 { animation: butterflyPath1 5.6s ease-in-out infinite; }
+    .anim-butterfly-2 { animation: butterflyPath2 6.4s ease-in-out infinite; }
+    .anim-cloud-1 { animation: cloudDrift 38s linear infinite; }
+    .anim-cloud-2 { animation: cloudDrift 52s linear infinite -18s; }
+    .anim-sway { animation: swaySoft 3.4s ease-in-out infinite; transform-origin: bottom center; }
+    .anim-sway-delay { animation: swaySoft 4.1s ease-in-out infinite 0.6s; transform-origin: bottom center; }
+    .anim-bird-1 { animation: birdGlide 13s linear infinite; }
+    .anim-bird-2 { animation: birdGlide 17s linear infinite -6s; }
+    .anim-bird-3 { animation: birdGlide 11s linear infinite -3s; }
+    .anim-bat-1 { animation: batFly 11s linear infinite; }
+    .anim-bat-2 { animation: batFly 15s linear infinite -5s; }
+    .anim-bat-3 { animation: batFly 13s linear infinite -8s; }
+    .anim-wing { animation: wingFlap 0.35s ease-in-out infinite; transform-origin: center center; }
+    .zzz-1 { animation: zzzFloat 2.6s ease-out infinite; }
+    .zzz-2 { animation: zzzFloat 2.6s ease-out infinite 0.8s; }
+    .zzz-3 { animation: zzzFloat 2.6s ease-out infinite 1.6s; }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================
+       PANTALLA DE INICIO (TELÓN)
+       ===================================================== -->
+  <section id="intro-curtain" aria-label="Pantalla de bienvenida">
+    <div id="intro-sparkles" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+    <div id="intro-flowers-garden" class="intro-floral-frame" aria-hidden="true"></div>
+
+    <div class="relative z-10 flex flex-col items-center text-center px-6">
+      <p class="intro-subtitle mb-3">me inspiré de ti</p>
+
+      <div class="relative inline-flex items-center justify-center px-10 sm:px-14 py-4">
+        <!-- LIRIO -->
+        <svg class="anim-float absolute -top-7 -left-4 sm:-left-9 w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md" viewBox="0 0 100 100" fill="none">
+          <path d="M50 88 C50 68, 48 56, 50 48" stroke="#4f8a5b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M50 74 C38 70, 30 62, 26 56" stroke="#5fa36d" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M50 48 C34 40, 22 22, 34 12 C42 18, 48 32, 50 48Z" fill="#fff9fb" stroke="#f2a6c0" stroke-width="2"/>
+          <path d="M50 48 C66 40, 78 22, 66 12 C58 18, 52 32, 50 48Z" fill="#fff9fb" stroke="#f2a6c0" stroke-width="2"/>
+          <path d="M50 48 C30 50, 14 40, 18 26 C28 28, 40 38, 50 48Z" fill="#ffe4ef" stroke="#eb89ac" stroke-width="2"/>
+          <path d="M50 48 C70 50, 86 40, 82 26 C72 28, 60 38, 50 48Z" fill="#ffe4ef" stroke="#eb89ac" stroke-width="2"/>
+          <path d="M50 48 C44 30, 44 12, 50 6 C56 12, 56 30, 50 48Z" fill="#ffffff" stroke="#f2a6c0" stroke-width="2"/>
+          <path d="M50 46 L42 30 M50 46 L50 26 M50 46 L58 30" stroke="#e9a93b" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="42" cy="29" r="2.4" fill="#d97706"/>
+          <circle cx="50" cy="25" r="2.4" fill="#d97706"/>
+          <circle cx="58" cy="29" r="2.4" fill="#d97706"/>
+        </svg>
+
+        <!-- FRESA -->
+        <svg class="anim-float-delay absolute -bottom-6 -right-3 sm:-right-7 w-14 h-14 sm:w-16 sm:h-16 drop-shadow-md" viewBox="0 0 100 100" fill="none">
+          <path d="M50 26 C24 24, 18 46, 26 66 C34 84, 46 92, 50 92 C54 92, 66 84, 74 66 C82 46, 76 24, 50 26Z" fill="#ef476f" stroke="#a4133c" stroke-width="3"/>
+          <ellipse cx="36" cy="46" rx="5" ry="11" transform="rotate(-18 36 46)" fill="#ff8fab" opacity="0.55"/>
+          <path d="M50 26 C40 16, 28 18, 24 28 C36 28, 42 29, 50 26Z" fill="#52b788" stroke="#2d6a4f" stroke-width="2.2"/>
+          <path d="M50 26 C60 16, 72 18, 76 28 C64 28, 58 29, 50 26Z" fill="#52b788" stroke="#2d6a4f" stroke-width="2.2"/>
+          <path d="M50 27 C45 14, 50 8, 50 8 C50 8, 55 14, 50 27Z" fill="#74c69d" stroke="#2d6a4f" stroke-width="2"/>
+          <circle cx="38" cy="48" r="2.2" fill="#ffe066"/>
+          <circle cx="52" cy="44" r="2.2" fill="#ffe066"/>
+          <circle cx="64" cy="50" r="2.2" fill="#ffe066"/>
+          <circle cx="44" cy="62" r="2.2" fill="#ffe066"/>
+          <circle cx="58" cy="64" r="2.2" fill="#ffe066"/>
+          <circle cx="50" cy="76" r="2.2" fill="#ffe066"/>
+        </svg>
+
+        <!-- CORAZÓN -->
+        <svg class="anim-float-fast absolute -top-5 -right-2 sm:-right-6 w-11 h-11 sm:w-14 sm:h-14 drop-shadow-[0_0_12px_rgba(244,63,94,0.65)]" viewBox="0 0 100 100" fill="none">
+          <path d="M50 84 C50 84 16 62 16 36 C16 22 27 14 38 14 C44 14 48 18 50 22 C52 18 56 14 62 14 C73 14 84 22 84 36 C84 62 50 84 50 84Z" fill="#ff4d6d" stroke="#b5173d" stroke-width="3"/>
+          <path d="M28 36 C28 28 33 24 39 24" stroke="#fff0f3" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+        </svg>
+
+        <h1 class="intro-title">Mafe</h1>
+      </div>
+
+      <div class="pixel-btn-wrapper">
+        <button id="mira-btn" class="pixel-mira-btn" type="button">MIRA</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Capa para fresas y corazones al pulsar MIRA -->
+  <div id="mira-burst-layer" class="burst-layer" aria-hidden="true"></div>
+
+  <!-- =====================================================
+       ESCENA PRINCIPAL: SOL Y LUNA
+       ===================================================== -->
+  <main id="main-stage" class="mode-neutral">
+    <!-- Controles superiores -->
+    <div class="top-controls">
+      <button id="sound-toggle" class="hud-btn" type="button" title="Activar o silenciar sonido">🔊 Sonido</button>
+      <button id="replay-intro" class="hud-btn" type="button" title="Volver al inicio">↺ Inicio</button>
+    </div>
+
+    <!-- Halo ambiental, auroras boreales y estrellas fugaces / cometas -->
+    <div class="ambient-halo" aria-hidden="true"></div>
+    <div class="aurora-layer" aria-hidden="true">
+      <div class="aurora-ribbon"></div>
+      <div class="aurora-ribbon secondary"></div>
+    </div>
+    <div id="comet-sky" class="comet-layer" aria-hidden="true"></div>
+
+    <div class="sun-bg-rays"></div>
+    <div id="day-pollen" class="day-pollen-layer"></div>
+    <div id="night-sky" class="night-sky-layer"></div>
+
+    <!-- Flores permanentes (mínimo 8 en todo momento) -->
+    <div id="permanent-flowers-layer" aria-hidden="true"></div>
+
+    <!-- Cielo: Nubes, aves, mariposas, colibrí, murciélagos -->
+    <div class="world-layer">
+      <!-- Nubes -->
+      <div class="day-element anim-cloud-1" style="top: 7%; left: 0;">
+        <svg class="w-40 h-16 opacity-85" viewBox="0 0 180 80" fill="#fffdf7">
+          <ellipse cx="60" cy="50" rx="40" ry="22"/>
+          <ellipse cx="95" cy="36" rx="36" ry="26"/>
+          <ellipse cx="130" cy="50" rx="34" ry="20"/>
+        </svg>
+      </div>
+      <div class="day-element anim-cloud-2" style="top: 15%; left: 0;">
+        <svg class="w-32 h-14 opacity-70" viewBox="0 0 180 80" fill="#fffdf7">
+          <ellipse cx="60" cy="50" rx="40" ry="22"/>
+          <ellipse cx="95" cy="36" rx="36" ry="26"/>
+          <ellipse cx="130" cy="50" rx="34" ry="20"/>
+        </svg>
+      </div>
+
+      <!-- Bandada de Aves (Día) -->
+      <div class="day-element anim-bird-1" style="top: 12%; left: 0;">
+        <svg class="w-12 h-8" viewBox="0 0 60 36" fill="none">
+          <g class="anim-wing"><path d="M4 22 Q18 4 30 18 Q42 4 56 22" stroke="#5c2d16" stroke-width="3.2" stroke-linecap="round"/></g>
+        </svg>
+      </div>
+      <div class="day-element anim-bird-2" style="top: 20%; left: 0;">
+        <svg class="w-9 h-6" viewBox="0 0 60 36" fill="none">
+          <g class="anim-wing"><path d="M4 22 Q18 6 30 18 Q42 6 56 22" stroke="#7f3f1d" stroke-width="3" stroke-linecap="round"/></g>
+        </svg>
+      </div>
+      <div class="day-element anim-bird-3" style="top: 15%; left: 0;">
+        <svg class="w-11 h-7" viewBox="0 0 60 36" fill="none">
+          <g class="anim-wing"><path d="M4 22 Q18 2 30 16 Q42 2 56 22" stroke="#2d6a4f" stroke-width="2.8" stroke-linecap="round"/></g>
+        </svg>
+      </div>
+
+      <!-- Colibrí (Día) -->
+      <div class="day-element anim-butterfly-2" style="top: 30%; left: 10%;">
+        <svg class="w-11 h-9" viewBox="0 0 60 44" fill="none">
+          <g class="anim-wing"><ellipse cx="26" cy="14" rx="12" ry="5" transform="rotate(-35 26 14)" fill="#72efdd" opacity="0.85"/></g>
+          <path d="M18 24 Q30 16 42 24 Q32 32 18 24Z" fill="#06d6a0"/>
+          <path d="M42 23 L56 21" stroke="#3a2c20" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="38" cy="22" r="1.4" fill="#111"/>
+        </svg>
+      </div>
+
+      <!-- Mariposas (Día) -->
+      <div class="day-element anim-butterfly-1" style="top: 38%; left: 16%;">
+        <svg class="w-10 h-10" viewBox="0 0 60 60" fill="none">
+          <g class="anim-wing">
+            <ellipse cx="18" cy="24" rx="14" ry="11" transform="rotate(-24 18 24)" fill="#ff8fab"/>
+            <ellipse cx="42" cy="24" rx="14" ry="11" transform="rotate(24 42 24)" fill="#ff8fab"/>
+            <ellipse cx="20" cy="39" rx="10" ry="8" transform="rotate(18 20 39)" fill="#ffd166"/>
+            <ellipse cx="40" cy="39" rx="10" ry="8" transform="rotate(-18 40 39)" fill="#ffd166"/>
+          </g>
+          <rect x="28.5" y="18" width="3" height="24" rx="1.5" fill="#4a2c16"/>
+        </svg>
+      </div>
+      <div class="day-element anim-butterfly-2" style="top: 42%; right: 16%;">
+        <svg class="w-9 h-9" viewBox="0 0 60 60" fill="none">
+          <g class="anim-wing">
+            <ellipse cx="18" cy="24" rx="13" ry="10" transform="rotate(-22 18 24)" fill="#72efdd"/>
+            <ellipse cx="42" cy="24" rx="13" ry="10" transform="rotate(22 42 24)" fill="#72efdd"/>
+            <ellipse cx="20" cy="39" rx="9" ry="7" transform="rotate(16 20 39)" fill="#9d4edd"/>
+            <ellipse cx="40" cy="39" rx="9" ry="7" transform="rotate(-16 40 39)" fill="#9d4edd"/>
+          </g>
+          <rect x="28.5" y="18" width="3" height="24" rx="1.5" fill="#2b1d45"/>
+        </svg>
+      </div>
+
+      <!-- Murciélagos (Noche) -->
+      <div class="night-element anim-bat-1" style="top: 14%; left: 0;">
+        <svg class="w-16 h-10 drop-shadow-[0_0_8px_rgba(199,125,255,0.65)]" viewBox="0 0 80 44" fill="none">
+          <g class="anim-wing">
+            <path d="M40 24 C32 10, 14 8, 4 18 C12 22, 16 26, 18 32 C24 26, 30 28, 34 32 C36 28, 38 28, 40 28 C42 28, 44 28, 46 32 C50 28, 56 26, 62 32 C64 26, 68 22, 76 18 C66 8, 48 10, 40 24Z" fill="#240046" stroke="#c77dff" stroke-width="1.6"/>
+            <circle cx="37" cy="20" r="1.4" fill="#ffccd5"/>
+            <circle cx="43" cy="20" r="1.4" fill="#ffccd5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="night-element anim-bat-2" style="top: 25%; left: 0;">
+        <svg class="w-11 h-8 opacity-85" viewBox="0 0 80 44" fill="none">
+          <g class="anim-wing">
+            <path d="M40 24 C32 10, 14 8, 4 18 C12 22, 16 26, 18 32 C24 26, 30 28, 34 32 C36 28, 38 28, 40 28 C42 28, 44 28, 46 32 C50 28, 56 26, 62 32 C64 26, 68 22, 76 18 C66 8, 48 10, 40 24Z" fill="#180230" stroke="#9d4edd" stroke-width="1.6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="night-element anim-bat-3" style="top: 19%; left: 0;">
+        <svg class="w-9 h-6 opacity-75" viewBox="0 0 80 44" fill="none">
+          <g class="anim-wing">
+            <path d="M40 24 C32 10, 14 8, 4 18 C12 22, 16 26, 18 32 C24 26, 30 28, 34 32 C36 28, 38 28, 40 28 C42 28, 44 28, 46 32 C50 28, 56 26, 62 32 C64 26, 68 22, 76 18 C66 8, 48 10, 40 24Z" fill="#10002b" stroke="#e0d4fc" stroke-width="1.4"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         EMBLEMA CENTRAL (SOL Y LUNA TIPO ROMPECABEZAS)
+         ========================================== -->
+    <div class="emblem-stage">
+      <div id="head-rotor" title="Haz clic para girar Día / Noche">
+        <svg viewBox="0 0 400 400" class="w-full h-full overflow-visible" role="img" aria-label="Emblema Sol y Luna">
+          <defs>
+            <radialGradient id="sunPaintGrad" cx="40%" cy="45%" r="65%">
+              <stop offset="0%" stop-color="#ffd166"/>
+              <stop offset="55%" stop-color="#f79d29"/>
+              <stop offset="100%" stop-color="#e76f21"/>
+            </radialGradient>
+            <radialGradient id="moonSketchGrad" cx="60%" cy="40%" r="70%">
+              <stop offset="0%" stop-color="#433878"/>
+              <stop offset="60%" stop-color="#251f4f"/>
+              <stop offset="100%" stop-color="#141033"/>
+            </radialGradient>
+            <clipPath id="clipSunPuzzle">
+              <path d="M 200 0 L 400 0 L 400 400 L 200 400 L 200 265 C 228 265, 228 225, 200 225 L 200 175 C 172 175, 172 135, 200 135 Z"/>
+            </clipPath>
+            <clipPath id="clipMoonPuzzle">
+              <path d="M 0 0 L 200 0 L 200 135 C 172 135, 172 175, 200 175 L 200 225 C 228 225, 228 265, 200 265 L 200 400 L 0 400 Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- PIEZA DERECHA: SOL -->
+          <g id="sun-piece" class="puzzle-piece">
+            <g class="sun-bob-inner">
+              <g clip-path="url(#clipSunPuzzle)">
+                <g class="sun-rays-spin">
+                  <g fill="#f79d29" stroke="#d96b14" stroke-width="2" stroke-linejoin="round">
+                    <path d="M200 100 C206 72, 198 48, 206 24 C214 48, 222 72, 214 102 Z"/>
+                    <path d="M236 108 C252 80, 250 56, 266 36 C264 62, 268 86, 252 116 Z"/>
+                    <path d="M268 128 C294 106, 298 84, 322 72 C310 96, 304 120, 280 142 Z"/>
+                    <path d="M290 158 C322 146, 336 130, 362 126 C340 146, 324 164, 296 176 Z"/>
+                    <path d="M298 194 C332 192, 352 184, 378 192 C352 204, 332 212, 298 212 Z"/>
+                    <path d="M292 232 C324 242, 342 246, 364 264 C336 258, 316 258, 286 246 Z"/>
+                    <path d="M270 264 C296 286, 308 302, 322 326 C296 310, 280 298, 256 276 Z"/>
+                    <path d="M238 288 C252 318, 256 338, 260 364 C242 340, 232 320, 222 294 Z"/>
+                    <path d="M204 298 C206 330, 200 352, 204 378 C194 352, 190 330, 192 298 Z"/>
+                  </g>
+                  <g fill="none" stroke="#c85a17" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M222 104 Q234 78 228 58 Q236 44 238 30"/>
+                    <path d="M254 120 Q276 98 278 80 Q290 66 298 54"/>
+                    <path d="M282 146 Q312 132 322 118 Q336 110 350 104"/>
+                    <path d="M298 182 Q330 176 346 168 Q360 168 372 166"/>
+                    <path d="M298 218 Q330 222 344 232 Q358 234 370 238"/>
+                    <path d="M280 254 Q306 270 316 286 Q328 294 338 304"/>
+                    <path d="M252 280 Q268 306 270 326 Q278 338 282 350"/>
+                  </g>
+                </g>
+                <circle cx="200" cy="200" r="98" fill="url(#sunPaintGrad)" stroke="#c85a17" stroke-width="3.5"/>
+                <path d="M210 198 C228 172, 260 172, 276 198 C260 222, 228 222, 210 198Z" fill="#fffaf0" stroke="#9c4212" stroke-width="3"/>
+                <circle cx="242" cy="198" r="10.5" fill="#d97706"/>
+                <circle cx="242" cy="198" r="5" fill="#3a1c0a"/>
+                <circle cx="245" cy="194" r="2.2" fill="#fff"/>
+              </g>
+              <path d="M 200 102 A 98 98 0 0 1 200 298 L 200 265 C 228 265, 228 225, 200 225 L 200 175 C 172 175, 172 135, 200 135 Z"
+                    fill="none" stroke="#ffe599" stroke-width="2.5" opacity="0.85"/>
+              <g class="corner-sparkle" fill="#fffbe6">
+                <polygon points="274,114 276,120 282,122 276,124 274,130 272,124 266,122 272,120"/>
+                <polygon points="282,276 284,281 289,283 284,285 282,290 280,285 275,283 280,281"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- PIEZA IZQUIERDA: LUNA -->
+          <g id="moon-piece" class="puzzle-piece">
+            <g class="moon-bob-inner">
+              <g clip-path="url(#clipMoonPuzzle)">
+                <circle cx="200" cy="200" r="118" fill="url(#moonSketchGrad)" stroke="#a78bfa" stroke-width="2.5" opacity="0.96"/>
+                <path d="M200 102 A 98 98 0 0 0 200 298 A 74 96 0 0 1 200 102 Z" fill="#5e548e" opacity="0.45"/>
+                <path d="M192 106 A 92 92 0 0 0 192 294" fill="none" stroke="#e0d4fc" stroke-width="2" stroke-dasharray="6 4" opacity="0.7"/>
+                <g fill="none" stroke="#f5ebff" stroke-width="1.8" stroke-linejoin="round" opacity="0.92">
+                  <polygon points="122,126 125,134 134,134 127,139 130,147 122,142 114,147 117,139 110,134 119,134"/>
+                  <polygon points="98,162 100,168 106,168 101,172 103,178 98,174 93,178 95,172 90,168 96,168"/>
+                  <polygon points="108,242 111,250 119,250 113,255 115,263 108,258 101,263 103,255 97,250 105,250"/>
+                  <polygon points="148,274 150,280 156,280 151,284 153,290 148,286 143,290 145,284 140,280 146,280"/>
+                </g>
+                <g>
+                  <path d="M120 198 C138 172, 170 172, 188 198 C170 222, 138 222, 120 198Z" fill="#f5f3ff" stroke="#1e1b4b" stroke-width="3"/>
+                  <circle cx="156" cy="198" r="11" fill="#7c3aed"/>
+                  <circle cx="156" cy="198" r="5.5" fill="#130b2e"/>
+                  <circle cx="159" cy="194" r="2.3" fill="#fff"/>
+                  <path d="M124 192 L114 182 M134 182 L127 170 M146 177 L144 164 M160 176 L161 163 M173 181 L178 169"
+                        stroke="#f5ebff" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M132 212 L126 220 M148 218 L146 227 M164 218 L167 227"
+                        stroke="#e0d4fc" stroke-width="1.8" stroke-linecap="round"/>
+                </g>
+              </g>
+              <path d="M 200 102 A 98 98 0 0 0 200 298 L 200 265 C 228 265, 228 225, 200 225 L 200 175 C 172 175, 172 135, 200 135 Z"
+                    fill="none" stroke="#c4b5fd" stroke-width="2.5" opacity="0.85"/>
+              <g class="corner-sparkle" fill="#e9d5ff">
+                <polygon points="118,112 120,117 125,119 120,121 118,126 116,121 111,119 116,117"/>
+                <polygon points="122,278 124,283 129,285 124,287 122,292 120,287 115,285 120,283"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Línea de encaje cuando están juntos -->
+          <path class="puzzle-seam"
+                d="M 200 102 L 200 135 C 172 135, 172 175, 200 175 L 200 225 C 228 225, 228 265, 200 265 L 200 298"
+                fill="none" stroke="#fff8d6" stroke-width="3" stroke-dasharray="6 4"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- =====================================
+         PRADERA DE DÍA
+         ===================================== -->
+    <svg class="ground-day" viewBox="0 0 1440 260" preserveAspectRatio="none">
+      <path d="M0 110 Q320 20 680 105 T1440 85 L1440 260 L0 260 Z" fill="#b7e4c7"/>
+      <path d="M0 130 Q360 40 720 115 T1440 95 L1440 260 L0 260 Z" fill="#95d5b2"/>
+      <path d="M0 165 Q420 95 820 155 T1440 130 L1440 260 L0 260 Z" fill="#52b788"/>
+      <circle cx="120" cy="180" r="36" fill="#40916c"/>
+      <circle cx="155" cy="186" r="28" fill="#52b788"/>
+      <circle cx="1320" cy="175" r="42" fill="#40916c"/>
+      <circle cx="1280" cy="185" r="30" fill="#52b788"/>
+    </svg>
+
+    <div class="world-layer" id="day-meadow-layer">
+      <!-- Ciervo -->
+      <div class="day-element anim-breath" style="bottom: 11vh; left: 2vw;">
+        <svg class="w-28 h-32 sm:w-32 sm:h-36 drop-shadow-md" viewBox="0 0 120 140" fill="none">
+          <path d="M52 38 L42 18 M46 28 L34 26 M68 38 L78 18 M74 28 L86 26" stroke="#6f3f1d" stroke-width="3.2" stroke-linecap="round"/>
+          <ellipse cx="60" cy="96" rx="34" ry="20" fill="#c68b59" stroke="#7f4f24" stroke-width="2.5"/>
+          <line x1="40" y1="112" x2="38" y2="134" stroke="#9c6644" stroke-width="6" stroke-linecap="round"/>
+          <line x1="54" y1="114" x2="54" y2="134" stroke="#9c6644" stroke-width="6" stroke-linecap="round"/>
+          <line x1="74" y1="112" x2="76" y2="134" stroke="#9c6644" stroke-width="6" stroke-linecap="round"/>
+          <path d="M46 84 L48 48 L66 48 L68 84 Z" fill="#c68b59"/>
+          <ellipse cx="60" cy="48" rx="16" ry="13" fill="#d4a373" stroke="#7f4f24" stroke-width="2.2"/>
+          <ellipse cx="42" cy="42" rx="7" ry="4" transform="rotate(-25 42 42)" fill="#d4a373" stroke="#7f4f24" stroke-width="1.8"/>
+          <ellipse cx="78" cy="42" rx="7" ry="4" transform="rotate(25 78 42)" fill="#d4a373" stroke="#7f4f24" stroke-width="1.8"/>
+          <circle cx="54" cy="47" r="2.2" fill="#3a210f"/>
+          <circle cx="66" cy="47" r="2.2" fill="#3a210f"/>
+          <ellipse cx="60" cy="53" rx="3.2" ry="2.2" fill="#4a2c16"/>
+        </svg>
+      </div>
+
+      <!-- Cervatillo -->
+      <div class="day-element anim-bob" style="bottom: 10vh; left: 16vw;">
+        <svg class="w-16 h-20 drop-shadow-md" viewBox="0 0 90 100" fill="none">
+          <ellipse cx="44" cy="68" rx="22" ry="13" fill="#d4a373" stroke="#8a5a36" stroke-width="2"/>
+          <circle cx="38" cy="64" r="2" fill="#fff5e6"/>
+          <circle cx="48" cy="62" r="2.2" fill="#fff5e6"/>
+          <circle cx="54" cy="68" r="1.8" fill="#fff5e6"/>
+          <line x1="30" y1="78" x2="26" y2="94" stroke="#9c6644" stroke-width="4" stroke-linecap="round"/>
+          <line x1="56" y1="78" x2="60" y2="94" stroke="#9c6644" stroke-width="4" stroke-linecap="round"/>
+          <path d="M52 60 L58 34 L68 34 L64 60 Z" fill="#d4a373"/>
+          <ellipse cx="64" cy="34" rx="11" ry="9" fill="#e0b589" stroke="#8a5a36" stroke-width="1.8"/>
+          <ellipse cx="52" cy="28" rx="5" ry="3" transform="rotate(-30 52 28)" fill="#e0b589"/>
+          <circle cx="67" cy="33" r="1.8" fill="#3a210f"/>
+        </svg>
+      </div>
+
+      <!-- Dos Conejos saltando -->
+      <div class="day-element anim-hop" style="bottom: 9vh; right: 11vw;">
+        <svg class="w-16 h-20 drop-shadow-md" viewBox="0 0 90 110" fill="none">
+          <ellipse cx="34" cy="24" rx="7" ry="19" transform="rotate(-12 34 24)" fill="#fff8f0" stroke="#c9a9a6" stroke-width="2.2"/>
+          <ellipse cx="56" cy="24" rx="7" ry="19" transform="rotate(12 56 24)" fill="#fff8f0" stroke="#c9a9a6" stroke-width="2.2"/>
+          <ellipse cx="45" cy="78" rx="22" ry="20" fill="#fff8f0" stroke="#c9a9a6" stroke-width="2.2"/>
+          <circle cx="45" cy="50" r="18" fill="#fff8f0" stroke="#c9a9a6" stroke-width="2.2"/>
+          <circle cx="38" cy="48" r="2.4" fill="#3d2c2e"/>
+          <circle cx="52" cy="48" r="2.4" fill="#3d2c2e"/>
+          <circle cx="45" cy="54" r="2.6" fill="#ff8fab"/>
+        </svg>
+      </div>
+      <div class="day-element anim-hop-delay" style="bottom: 6vh; right: 3vw;">
+        <svg class="w-12 h-14 drop-shadow-sm" viewBox="0 0 90 110" fill="none">
+          <ellipse cx="34" cy="24" rx="7" ry="19" transform="rotate(-12 34 24)" fill="#f3e8ee" stroke="#b594a6" stroke-width="2.2"/>
+          <ellipse cx="56" cy="24" rx="7" ry="19" transform="rotate(12 56 24)" fill="#f3e8ee" stroke="#b594a6" stroke-width="2.2"/>
+          <ellipse cx="45" cy="78" rx="22" ry="20" fill="#f3e8ee" stroke="#b594a6" stroke-width="2.2"/>
+          <circle cx="45" cy="50" r="18" fill="#f3e8ee" stroke="#b594a6" stroke-width="2.2"/>
+          <circle cx="38" cy="48" r="2.4" fill="#3d2c2e"/>
+          <circle cx="52" cy="48" r="2.4" fill="#3d2c2e"/>
+          <circle cx="45" cy="54" r="2.6" fill="#ff8fab"/>
+        </svg>
+      </div>
+
+      <!-- Zorro curioso -->
+      <div class="day-element anim-bob" style="bottom: 8.5vh; left: 28vw;">
+        <svg class="w-20 h-20 drop-shadow-md" viewBox="0 0 110 100" fill="none">
+          <path d="M24 68 C8 62, 6 44, 20 40 C26 52, 32 60, 36 66 Z" fill="#f77f00" stroke="#9c4212" stroke-width="2.2"/>
+          <circle cx="14" cy="46" r="6" fill="#fff8f0"/>
+          <ellipse cx="54" cy="68" rx="24" ry="15" fill="#f77f00" stroke="#9c4212" stroke-width="2.2"/>
+          <line x1="38" y1="80" x2="36" y2="94" stroke="#9c4212" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="66" y1="80" x2="68" y2="94" stroke="#9c4212" stroke-width="4.5" stroke-linecap="round"/>
+          <polygon points="62,36 56,18 70,30" fill="#f77f00" stroke="#9c4212" stroke-width="2"/>
+          <polygon points="82,36 90,18 76,30" fill="#f77f00" stroke="#9c4212" stroke-width="2"/>
+          <ellipse cx="74" cy="46" rx="18" ry="13" fill="#f77f00" stroke="#9c4212" stroke-width="2.2"/>
+          <circle cx="70" cy="44" r="2.2" fill="#221108"/>
+          <circle cx="80" cy="44" r="2.2" fill="#221108"/>
+          <circle cx="89" cy="48" r="2.6" fill="#221108"/>
+        </svg>
+      </div>
+
+      <!-- Ardilla -->
+      <div class="day-element anim-hop" style="bottom: 7.5vh; left: 42vw;">
+        <svg class="w-14 h-16 drop-shadow-sm" viewBox="0 0 90 100" fill="none">
+          <path d="M26 74 C6 68, 8 34, 32 30 C44 28, 44 56, 36 74 Z" fill="#b5651d" stroke="#6f3508" stroke-width="2"/>
+          <ellipse cx="48" cy="70" rx="15" ry="14" fill="#c67d3b" stroke="#6f3508" stroke-width="2"/>
+          <circle cx="56" cy="46" r="12" fill="#c67d3b" stroke="#6f3508" stroke-width="2"/>
+          <circle cx="60" cy="44" r="2" fill="#1f1006"/>
+          <circle cx="66" cy="47" r="2" fill="#1f1006"/>
+        </svg>
+      </div>
+
+      <!-- Erizo -->
+      <div class="day-element anim-breath" style="bottom: 6vh; right: 24vw;">
+        <svg class="w-16 h-14 drop-shadow-sm" viewBox="0 0 100 76" fill="none">
+          <path d="M18 52 L12 38 L24 42 L24 26 L34 34 L38 20 L46 30 L54 18 L60 32 L68 24 L70 42 Z" fill="#7f4f24" stroke="#4a2c16" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="52" cy="52" rx="28" ry="15" fill="#c68b59" stroke="#582f0e" stroke-width="2.2"/>
+          <circle cx="70" cy="49" r="2.2" fill="#1e120a"/>
+          <circle cx="79" cy="53" r="3" fill="#2b180c"/>
+        </svg>
+      </div>
+
+      <!-- Tortuga terrestre -->
+      <div class="day-element anim-breath" style="bottom: 5.5vh; left: 56vw;">
+        <svg class="w-16 h-12 drop-shadow-sm" viewBox="0 0 100 70" fill="none">
+          <path d="M24 46 C24 24, 72 24, 72 46 Z" fill="#40916c" stroke="#1b4332" stroke-width="2.4"/>
+          <rect x="32" y="46" width="8" height="10" rx="3" fill="#74c69d"/>
+          <rect x="56" y="46" width="8" height="10" rx="3" fill="#74c69d"/>
+          <circle cx="78" cy="43" r="8" fill="#74c69d" stroke="#1b4332" stroke-width="2"/>
+          <circle cx="81" cy="41" r="1.8" fill="#111"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- =====================================
+         PRADERA DE NOCHE
+         ===================================== -->
+    <svg class="ground-night" viewBox="0 0 1440 260" preserveAspectRatio="none">
+      <path d="M0 120 Q360 30 720 110 T1440 90 L1440 260 L0 260 Z" fill="#240046"/>
+      <path d="M0 160 Q400 90 800 155 T1440 130 L1440 260 L0 260 Z" fill="#140829"/>
+    </svg>
+
+    <div class="world-layer" id="night-meadow-layer">
+      <!-- Ciervo durmiendo + zZz -->
+      <div class="night-element anim-breath" style="bottom: 6vh; left: 4vw;">
+        <div class="relative">
+          <span class="zzz-1 absolute -top-4 right-4 text-[#e0d4fc] font-bold text-sm">z</span>
+          <span class="zzz-2 absolute -top-6 right-1 text-[#c77dff] font-bold text-base">Z</span>
+          <span class="zzz-3 absolute -top-9 -right-1 text-[#fff] font-bold text-lg">z</span>
+          <svg class="w-24 h-20 sm:w-28 sm:h-24" viewBox="0 0 130 90" fill="none">
+            <ellipse cx="64" cy="64" rx="44" ry="20" fill="#7f5a83" stroke="#3d2c4e" stroke-width="2.5"/>
+            <ellipse cx="90" cy="52" rx="18" ry="13" fill="#9a7aa0" stroke="#3d2c4e" stroke-width="2.2"/>
+            <path d="M84 40 L76 24 M94 40 L102 24" stroke="#4a314d" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M86 52 Q92 57 98 52" stroke="#1e102e" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Conejo durmiendo + zZz -->
+      <div class="night-element anim-breath" style="bottom: 6vh; right: 5vw;">
+        <div class="relative">
+          <span class="zzz-1 absolute -top-5 left-2 text-[#e0d4fc] font-bold text-xs">z</span>
+          <span class="zzz-2 absolute -top-8 left-5 text-[#c77dff] font-bold text-sm">Z</span>
+          <svg class="w-20 h-16" viewBox="0 0 100 70" fill="none">
+            <ellipse cx="52" cy="48" rx="30" ry="16" fill="#c9b8d9" stroke="#5e4b75" stroke-width="2.2"/>
+            <circle cx="30" cy="42" r="14" fill="#d8cce6" stroke="#5e4b75" stroke-width="2.2"/>
+            <ellipse cx="42" cy="30" rx="12" ry="5" transform="rotate(-12 42 30)" fill="#d8cce6" stroke="#5e4b75" stroke-width="2"/>
+            <path d="M24 42 Q29 46 34 42" stroke="#2d1b42" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Zorro dormido + zZz -->
+      <div class="night-element anim-breath" style="bottom: 5.5vh; left: 25vw;">
+        <div class="relative">
+          <span class="zzz-1 absolute -top-4 right-2 text-[#e0d4fc] font-bold text-xs">z</span>
+          <span class="zzz-2 absolute -top-7 right-5 text-[#c77dff] font-bold text-sm">Z</span>
+          <svg class="w-20 h-16" viewBox="0 0 110 80" fill="none">
+            <ellipse cx="55" cy="54" rx="32" ry="15" fill="#9d4edd" stroke="#3c096c" stroke-width="2.2"/>
+            <circle cx="76" cy="48" r="12" fill="#b5179e" stroke="#3c096c" stroke-width="2"/>
+            <path d="M72 48 Q76 52 80 48" stroke="#1b0633" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Erizo dormido + zZz -->
+      <div class="night-element anim-breath" style="bottom: 5vh; right: 24vw;">
+        <div class="relative">
+          <span class="zzz-1 absolute -top-4 left-4 text-[#e0d4fc] font-bold text-xs">z</span>
+          <svg class="w-16 h-12" viewBox="0 0 96 66" fill="none">
+            <path d="M16 44 L12 32 L22 36 L24 22 L34 30 L42 20 L48 32 L58 24 L64 42 Z" fill="#5a189a" stroke="#240046" stroke-width="2"/>
+            <ellipse cx="48" cy="46" rx="25" ry="13" fill="#7b2cbf" stroke="#240046" stroke-width="2"/>
+            <path d="M62 46 Q66 49 70 46" stroke="#180230" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTÓN INFERIOR -->
+    <div class="switch-container">
+      <button id="toggle-btn" type="button">Girar Día / Noche</button>
+      <div id="status-label" class="status-badge">Toca el emblema o el botón para girar ✨</div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================
+    // AUDIO (Web Audio API sin archivos externos)
+    // =========================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playCurtainChime() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.055);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.055 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.7);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.055);
+          osc.stop(now + idx * 0.055 + 0.75);
+        });
+      } catch (e) {}
+    }
+
+    // Sonido mecánico "cruck / click" grave y seco
+    function playMechanicalCruck() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+
+        const thudOsc = ctx.createOscillator();
+        const thudGain = ctx.createGain();
+        thudOsc.type = 'triangle';
+        thudOsc.frequency.setValueAtTime(125, now);
+        thudOsc.frequency.exponentialRampToValueAtTime(28, now + 0.17);
+        thudGain.gain.setValueAtTime(0.5, now);
+        thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        thudOsc.connect(thudGain);
+        thudGain.connect(ctx.destination);
+        thudOsc.start(now);
+        thudOsc.stop(now + 0.2);
+
+        const bufferSize = ctx.sampleRate * 0.095;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.24));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(760, now);
+        filter.Q.setValueAtTime(2.0, now);
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.36, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noise.start(now);
+
+        [0.11, 0.22, 0.34, 0.47].forEach((offset, i) => {
+          const tickOsc = ctx.createOscillator();
+          const tickGain = ctx.createGain();
+          tickOsc.type = 'square';
+          tickOsc.frequency.setValueAtTime(210 - i * 24, now + offset);
+          tickGain.gain.setValueAtTime(0.065, now + offset);
+          tickGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.035);
+          tickOsc.connect(tickGain);
+          tickGain.connect(ctx.destination);
+          tickOsc.start(now + offset);
+          tickOsc.stop(now + offset + 0.04);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // POBLAR ESCENARIO: MÍNIMO 8 FLORES SIEMPRE VISIBLES,
+    // AURORAS, COMETAS, ESTRELLAS Y PARTÍCULAS
+    // =========================================================
+    let starCycleTimer = null;
+
+    function triggerNightStarCycle() {
+      const stars = document.querySelectorAll('#night-sky .twinkle-star');
+      if (!stars.length) return;
+      stars.forEach((star, idx) => {
+        setTimeout(() => {
+          star.classList.add('star-cycle-active');
+        }, (idx % 12) * 70);
+        setTimeout(() => {
+          star.classList.remove('star-cycle-active');
+        }, 2400 + (idx % 12) * 70);
+      });
+    }
+
+    function startFiveSecondStarCycle() {
+      if (starCycleTimer) clearInterval(starCycleTimer);
+      triggerNightStarCycle();
+      starCycleTimer = setInterval(() => {
+        if (currentState === 'night') {
+          triggerNightStarCycle();
+        }
+      }, 5000);
+    }
+
+    function populateScene() {
+      // Destellos intro
+      const introSparkles = document.getElementById('intro-sparkles');
+      for (let i = 0; i < 24; i++) {
+        const dot = document.createElement('div');
+        dot.style.cssText = `
+          position:absolute;
+          width:${3 + Math.random() * 5}px;
+          height:${3 + Math.random() * 5}px;
+          border-radius:50%;
+          background:${i % 2 === 0 ? '#fff' : '#ffd166'};
+          opacity:${(0.35 + Math.random() * 0.5).toFixed(2)};
+          top:${Math.random() * 100}%;
+          left:${Math.random() * 100}%;
+          animation:twinkle ${2 + Math.random() * 3}s ease-in-out infinite alternate;
+        `;
+        introSparkles.appendChild(dot);
+      }
+
+      // Flores variadas en el telón inicial alrededor del contenido central
+      const introGarden = document.getElementById('intro-flowers-garden');
+      introGarden.innerHTML = '';
+      const introFlowerSVGs = [
+        `<svg class="w-12 h-14" viewBox="0 0 80 90" fill="none">
+          <path d="M40 84 L40 44" stroke="#52b788" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M40 44 C26 36, 18 20, 28 11 C35 17, 39 30, 40 44Z" fill="#fff9fb" stroke="#f2a6c0" stroke-width="1.8"/>
+          <path d="M40 44 C54 36, 62 20, 52 11 C45 17, 41 30, 40 44Z" fill="#fff9fb" stroke="#f2a6c0" stroke-width="1.8"/>
+          <path d="M40 44 C35 26, 35 10, 40 5 C45 10, 45 26, 40 44Z" fill="#ffe4ef" stroke="#eb89ac" stroke-width="1.8"/>
+          <circle cx="40" cy="25" r="3" fill="#ffd166"/>
+        </svg>`,
+        `<svg class="w-11 h-12" viewBox="0 0 70 80" fill="none">
+          <path d="M35 76 L35 38" stroke="#52b788" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="35" cy="20" r="8" fill="#ff4d6d"/>
+          <circle cx="25" cy="28" r="8" fill="#ff758f"/>
+          <circle cx="45" cy="28" r="8" fill="#ff758f"/>
+          <circle cx="35" cy="30" r="7" fill="#ffb3c1"/>
+        </svg>`,
+        `<svg class="w-11 h-12" viewBox="0 0 70 80" fill="none">
+          <path d="M35 76 L35 36" stroke="#74c69d" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="35" cy="28" r="13" fill="#ffb703"/>
+          <circle cx="35" cy="28" r="6.5" fill="#6f4518"/>
+        </svg>`,
+        `<svg class="w-10 h-12" viewBox="0 0 60 76" fill="none">
+          <path d="M30 72 L30 34" stroke="#52b788" stroke-width="3" stroke-linecap="round"/>
+          <path d="M17 24 C17 36, 30 40, 30 40 C30 40, 43 36, 43 24 L37 14 L30 22 L23 14 Z" fill="#c77dff" stroke="#f3d5ff" stroke-width="1.3"/>
+        </svg>`
+      ];
+
+      const introFlowerCoords = [
+        { top: '7%', left: '7%', anim: 'anim-float' },
+        { top: '10%', left: '24%', anim: 'anim-sway' },
+        { top: '8%', right: '22%', anim: 'anim-float-delay' },
+        { top: '11%', right: '7%', anim: 'anim-sway-delay' },
+        { top: '32%', left: '5%', anim: 'anim-float-fast' },
+        { top: '35%', right: '5%', anim: 'anim-float' },
+        { top: '56%', left: '8%', anim: 'anim-sway' },
+        { top: '58%', right: '8%', anim: 'anim-sway-delay' },
+        { bottom: '12%', left: '7%', anim: 'anim-float-delay' },
+        { bottom: '10%', left: '25%', anim: 'anim-sway' },
+        { bottom: '11%', right: '24%', anim: 'anim-float-fast' },
+        { bottom: '13%', right: '7%', anim: 'anim-float' }
+      ];
+
+      introFlowerCoords.forEach((pos, idx) => {
+        const flowerEl = document.createElement('div');
+        flowerEl.className = `intro-flower-item ${pos.anim}`;
+        if (pos.top) flowerEl.style.top = pos.top;
+        if (pos.bottom) flowerEl.style.bottom = pos.bottom;
+        if (pos.left) flowerEl.style.left = pos.left;
+        if (pos.right) flowerEl.style.right = pos.right;
+        flowerEl.innerHTML = introFlowerSVGs[idx % introFlowerSVGs.length];
+        introGarden.appendChild(flowerEl);
+      });
+
+      // Estrellas (solo visibles de noche, activadas en ciclos cada 5s) y luciérnagas
+      const nightSky = document.getElementById('night-sky');
+      nightSky.innerHTML = '';
+      for (let i = 0; i < 52; i++) {
+        const star = document.createElement('div');
+        star.className = 'twinkle-star';
+        const size = 2.2 + Math.random() * 3.8;
+        star.style.cssText = `width:${size}px;height:${size}px;top:${Math.random() * 72}%;left:${Math.random() * 100}%;`;
+        nightSky.appendChild(star);
+      }
+      for (let i = 0; i < 16; i++) {
+        const fly = document.createElement('div');
+        fly.className = 'firefly';
+        fly.style.cssText = `top:${52 + Math.random() * 38}%;left:${Math.random() * 96}%;animation-delay:${Math.random() * 5}s;animation-duration:${5 + Math.random() * 5}s;`;
+        nightSky.appendChild(fly);
+      }
+
+      // Estrellas fugaces y cometas con estela luminosa
+      const cometSky = document.getElementById('comet-sky');
+      cometSky.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const comet = document.createElement('div');
+        comet.className = `shooting-star ${i < 2 ? 'comet-head' : ''}`;
+        comet.style.cssText = `
+          top:${6 + Math.random() * 36}%;
+          left:${35 + Math.random() * 62}%;
+          width:${i < 2 ? 155 : 95}px;
+          animation-delay:${i * 1.4}s;
+          animation-duration:${4.8 + (i % 3) * 1.4}s;
+        `;
+        cometSky.appendChild(comet);
+      }
+
+      // Polen dorado (Día)
+      const dayPollen = document.getElementById('day-pollen');
+      dayPollen.innerHTML = '';
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'pollen-dot';
+        const size = 4 + Math.random() * 6;
+        p.style.cssText = `width:${size}px;height:${size}px;top:${15 + Math.random() * 72}%;left:${Math.random() * 96}%;animation-delay:${Math.random() * 4}s;animation-duration:${6 + Math.random() * 5}s;`;
+        dayPollen.appendChild(p);
+      }
+
+      // 18 flores visibles en TODO momento (superando ampliamente el mínimo de 8)
+      const permanentLayer = document.getElementById('permanent-flowers-layer');
+      permanentLayer.innerHTML = '';
+      const flowerTemplates = [
+        // 0: Lirio con tallo y hojas
+        `<svg class="w-11 h-16" viewBox="0 0 80 110" fill="none">
+          <path d="M40 106 C40 82, 41 62, 40 44" stroke="#2d6a4f" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M40 84 C26 78, 18 70, 14 64 C24 66, 33 73, 40 84Z" fill="#52b788"/>
+          <path d="M40 76 C54 70, 62 62, 66 56 C56 58, 47 65, 40 76Z" fill="#40916c"/>
+          <g class="flower-bloom" style="transform-origin: 40px 44px; transition: transform 0.8s ease, filter 0.8s ease;">
+            <path d="M40 44 C26 36, 18 20, 28 11 C35 17, 39 30, 40 44Z" fill="#fff9fb" stroke="#e0aaff" stroke-width="1.8"/>
+            <path d="M40 44 C54 36, 62 20, 52 11 C45 17, 41 30, 40 44Z" fill="#fff9fb" stroke="#e0aaff" stroke-width="1.8"/>
+            <path d="M40 44 C35 26, 35 10, 40 5 C45 10, 45 26, 40 44Z" fill="#f3d5ff" stroke="#c77dff" stroke-width="1.8"/>
+            <circle cx="40" cy="25" r="3" fill="#ffd166"/>
+          </g>
+        </svg>`,
+        // 1: Rosa con hojas
+        `<svg class="w-10 h-15" viewBox="0 0 70 100" fill="none">
+          <path d="M35 96 L35 38" stroke="#2d6a4f" stroke-width="3.6" stroke-linecap="round"/>
+          <ellipse cx="24" cy="70" rx="10" ry="5" transform="rotate(-24 24 70)" fill="#52b788"/>
+          <ellipse cx="46" cy="64" rx="10" ry="5" transform="rotate(24 46 64)" fill="#40916c"/>
+          <g class="flower-bloom" style="transform-origin: 35px 30px; transition: transform 0.8s ease, filter 0.8s ease;">
+            <circle cx="35" cy="20" r="8" fill="#ff4d6d"/>
+            <circle cx="25" cy="28" r="8" fill="#ff758f"/>
+            <circle cx="45" cy="28" r="8" fill="#ff758f"/>
+            <circle cx="35" cy="30" r="7" fill="#c77dff"/>
+          </g>
+        </svg>`,
+        // 2: Girasol con tallo y hojas
+        `<svg class="w-10 h-15" viewBox="0 0 70 100" fill="none">
+          <path d="M35 96 L35 36" stroke="#2d6a4f" stroke-width="3.8" stroke-linecap="round"/>
+          <ellipse cx="23" cy="68" rx="11" ry="5" transform="rotate(-28 23 68)" fill="#52b788"/>
+          <g class="flower-bloom" style="transform-origin: 35px 28px; transition: transform 0.8s ease, filter 0.8s ease;">
+            <circle cx="35" cy="28" r="14" fill="#ffb703"/>
+            <circle cx="35" cy="28" r="7.5" fill="#6f4518"/>
+          </g>
+        </svg>`,
+        // 3: Tulipán con hojas
+        `<svg class="w-10 h-14" viewBox="0 0 60 90" fill="none">
+          <path d="M30 86 L30 34" stroke="#2d6a4f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M30 72 C18 66, 14 56, 16 48 C23 53, 28 62, 30 72Z" fill="#52b788"/>
+          <g class="flower-bloom" style="transform-origin: 30px 28px; transition: transform 0.8s ease, filter 0.8s ease;">
+            <path d="M17 24 C17 36, 30 40, 30 40 C30 40, 43 36, 43 24 L37 14 L30 22 L23 14 Z" fill="#c77dff" stroke="#f3d5ff" stroke-width="1.3"/>
+          </g>
+        </svg>`,
+        // 4: Margarita con tallo y hojas
+        `<svg class="w-10 h-14" viewBox="0 0 70 100" fill="none">
+          <path d="M35 96 L35 38" stroke="#2d6a4f" stroke-width="3.2" stroke-linecap="round"/>
+          <ellipse cx="46" cy="70" rx="10" ry="5" transform="rotate(24 46 70)" fill="#52b788"/>
+          <g class="flower-bloom" style="transform-origin: 35px 31px; transition: transform 0.8s ease, filter 0.8s ease;">
+            <circle cx="35" cy="20" r="6" fill="#fff"/>
+            <circle cx="25" cy="28" r="6" fill="#fff"/>
+            <circle cx="45" cy="28" r="6" fill="#fff"/>
+            <circle cx="29" cy="38" r="6" fill="#fff"/>
+            <circle cx="41" cy="38" r="6" fill="#fff"/>
+            <circle cx="35" cy="31" r="6.5" fill="#ffd166"/>
+          </g>
+        </svg>`
+      ];
+
+      const flowerCount = 18;
+      for (let i = 0; i < flowerCount; i++) {
+        const el = document.createElement('div');
+        el.className = `always-flower ${i % 2 === 0 ? 'anim-sway' : 'anim-sway-delay'}`;
+        const left = 2 + i * 5.35;
+        const bottom = 0.8 + (i % 4) * 1.3;
+        el.style.left = `${left}vw`;
+        el.style.bottom = `${bottom}vh`;
+        el.innerHTML = flowerTemplates[i % flowerTemplates.length];
+        permanentLayer.appendChild(el);
+      }
+
+      startFiveSecondStarCycle();
+    }
+
+    // =========================================================
+    // LÓGICA INTERACTIVA
+    // =========================================================
+    const introCurtain = document.getElementById('intro-curtain');
+    const miraBtn = document.getElementById('mira-btn');
+    const replayIntroBtn = document.getElementById('replay-intro');
+    const soundToggle = document.getElementById('sound-toggle');
+    const mainStage = document.getElementById('main-stage');
+    const headRotor = document.getElementById('head-rotor');
+    const toggleBtn = document.getElementById('toggle-btn');
+    const statusLabel = document.getElementById('status-label');
+
+    let currentState = 'neutral';
+    let totalRotation = 0;
+
+    function spawnMiraStrawberriesAndHearts() {
+      const burstLayer = document.getElementById('mira-burst-layer');
+      burstLayer.innerHTML = '';
+
+      const strawberrySVG = `
+        <svg class="w-8 h-8 drop-shadow-md" viewBox="0 0 100 100" fill="none">
+          <path d="M50 26 C24 24, 18 46, 26 66 C34 84, 46 92, 50 92 C54 92, 66 84, 74 66 C82 46, 76 24, 50 26Z" fill="#ef476f" stroke="#a4133c" stroke-width="3"/>
+          <path d="M50 26 C40 16, 28 18, 24 28 C36 28, 42 29, 50 26Z" fill="#52b788"/>
+          <path d="M50 26 C60 16, 72 18, 76 28 C64 28, 58 29, 50 26Z" fill="#52b788"/>
+          <circle cx="38" cy="48" r="2.6" fill="#ffe066"/>
+          <circle cx="56" cy="46" r="2.6" fill="#ffe066"/>
+          <circle cx="48" cy="64" r="2.6" fill="#ffe066"/>
+        </svg>
+      `;
+
+      const heartSVG = `
+        <svg class="w-7 h-7 drop-shadow-[0_0_8px_rgba(255,77,109,0.75)]" viewBox="0 0 100 100" fill="none">
+          <path d="M50 84 C50 84 16 62 16 36 C16 22 27 14 38 14 C44 14 48 18 50 22 C52 18 56 14 62 14 C73 14 84 22 84 36 C84 62 50 84 50 84Z" fill="#ff4d6d" stroke="#fff0f3" stroke-width="2.5"/>
+        </svg>
+      `;
+
+      // Ráfaga abundante e inmediata al pulsar MIRA
+      const totalItems = 72;
+      for (let i = 0; i < totalItems; i++) {
+        const item = document.createElement('div');
+        item.className = 'burst-fast-item';
+        const isStrawberry = i % 2 === 0;
+        const left = 1 + Math.random() * 98;
+        const delay = (Math.random() * 0.14).toFixed(3);
+        const duration = (1.15 + Math.random() * 0.85).toFixed(2);
+        const driftX = `${((Math.random() - 0.5) * 180).toFixed(0)}px`;
+        const spinDeg = `${((Math.random() - 0.5) * 520).toFixed(0)}deg`;
+        const scale = (0.8 + Math.random() * 0.65).toFixed(2);
+
+        item.style.left = `${left}%`;
+        item.style.animationDelay = `${delay}s`;
+        item.style.animationDuration = `${duration}s`;
+        item.style.setProperty('--drift-x', driftX);
+        item.style.setProperty('--spin-deg', spinDeg);
+        item.style.transform = `scale(${scale})`;
+        item.innerHTML = isStrawberry ? strawberrySVG : heartSVG;
+        burstLayer.appendChild(item);
+      }
+
+      setTimeout(() => {
+        burstLayer.innerHTML = '';
+      }, 2400);
+    }
+
+    miraBtn.addEventListener('click', () => {
+      playCurtainChime();
+      spawnMiraStrawberriesAndHearts();
+      introCurtain.classList.add('curtain-up');
+    });
+
+    replayIntroBtn.addEventListener('click', () => {
+      introCurtain.classList.remove('curtain-up');
+    });
+
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? '🔊 Sonido' : '🔇 Silencio';
+    });
+
+    function toggleDayNight() {
+      playMechanicalCruck();
+
+      if (currentState === 'neutral' || currentState === 'night') {
+        totalRotation += 720;
+        headRotor.style.transform = `rotate(${totalRotation}deg)`;
+        mainStage.classList.remove('mode-neutral', 'mode-night');
+        mainStage.classList.add('mode-day');
+        currentState = 'day';
+        toggleBtn.textContent = '🌙 Despertar la Noche';
+        statusLabel.textContent = 'Modo Día — El sol brilla y la pradera despierta ☀️';
+      } else {
+        totalRotation -= 720;
+        headRotor.style.transform = `rotate(${totalRotation}deg)`;
+        mainStage.classList.remove('mode-neutral', 'mode-day');
+        mainStage.classList.add('mode-night');
+        currentState = 'night';
+        triggerNightStarCycle();
+        toggleBtn.textContent = '☀️ Despertar el Día';
+        statusLabel.textContent = 'Modo Noche — Auroras, estrellas y dulces sueños 🌙';
+      }
+    }
+
+    headRotor.addEventListener('click', toggleDayNight);
+    toggleBtn.addEventListener('click', toggleDayNight);
+
+    populateScene();
+  </script>
+</body>
+</html>
